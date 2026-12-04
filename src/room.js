@@ -133,7 +133,11 @@ export function buildLivingRoom(scene) {
   addWall(5, 10, 0.2, -2.5, 5, -9, creamWallMat);
 
   // Left living room wall (X = -5): open Z = -9 to +1.8 (10.8ft wide), solid Z = +1.8 to +9 (7.2ft)
-  addWall(0.2, 1.5, 10.8, -5, 9.25, -3.6, creamWallMat); // Overhead header beam
+  // Overhead header beam: add to colliders for camera raycast, NOT furnitureBoxes (so player walks underneath)
+  const leftHeaderBeam = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.5, 10.8), creamWallMat);
+  leftHeaderBeam.position.set(-5, 9.25, -3.6);
+  roomGroup.add(leftHeaderBeam);
+  colliders.push(leftHeaderBeam);
   addWall(0.2, 10, 7.2, -5, 5, 5.4, creamWallMat); // Solid wall Z = +1.8 to +9
 
   // Baseboards

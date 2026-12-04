@@ -77,20 +77,20 @@ export function buildDiningAndKitchen(scene, shared) {
   }
   group.add(diningFan);
 
-  // Chandelier over dining table (X = -9.5, Y = 8.3, Z = -1.5)
+  // Chandelier above the wooden slat separation (X = -8.0, Y = 8.3, Z = -4.5)
   const chandelier = new THREE.Mesh(
     new THREE.CylinderGeometry(0.65, 0.45, 0.55, 12),
     new THREE.MeshStandardMaterial({ color: 0xffe4b5, emissive: 0xffd28a, emissiveIntensity: 0.7 })
   );
-  chandelier.position.set(-9.5, 8.3, -1.5);
+  chandelier.position.set(-8.0, 8.3, -4.5);
   group.add(chandelier);
 
-  // Tube light on left dining wall
+  // Tube light on the left wall when entering from living room (Z = +1.86)
   const diningTube = new THREE.Mesh(
-    new THREE.BoxGeometry(0.12, 0.14, 3.4),
+    new THREE.BoxGeometry(3.4, 0.14, 0.12),
     new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff5e4, emissiveIntensity: 0.9 })
   );
-  diningTube.position.set(-13.86, 7.8, -3.5);
+  diningTube.position.set(-9.5, 7.8, 1.86);
   group.add(diningTube);
 
   // Left Dining Wall: Door (3ft x 6.5ft) with black screen + 2 paintings + Wi-Fi router
@@ -111,41 +111,48 @@ export function buildDiningAndKitchen(scene, shared) {
     group.add(frame, art);
   }
 
-  // Wi-Fi Router on left dining wall
+  // Wi-Fi Router above top-right of the right painting
   const router = new THREE.Mesh(
     new THREE.BoxGeometry(0.25, 0.18, 0.65),
     new THREE.MeshStandardMaterial({ color: 0x1f2226, roughness: 0.4 })
   );
-  router.position.set(-13.82, 6.4, -7.0);
+  router.position.set(-13.82, 6.8, -1.8);
   group.add(router);
 
-  // 6ft Wooden Dining Table (X = -9.5, Z = -1.5) + 4 Chairs (2x2) with blue cushions
+  // Dining Table (wider & longer: 2.9ft x 4.6ft) clear of doorway (Z = -0.2), at X = -11.4, Z = -3.4
+  // 1 bench on wall side (-X), 2 chairs on living room side (+X)
   const diningTable = new THREE.Group();
-  diningTable.position.set(-9.5, 0, -1.5);
-  const tableTop = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 6.0), teakMat);
+  diningTable.position.set(-11.4, 0, -3.4);
+  const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.16, 4.6), teakMat);
   tableTop.position.y = 2.45;
   diningTable.add(tableTop);
-  for (const lx of [-1.3, 1.3]) {
-    for (const lz of [-2.6, 2.6]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.4, 0.2), teakMat);
+  for (const lx of [-1.0, 1.0]) {
+    for (const lz of [-1.8, 1.8]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.4, 0.18), teakMat);
       leg.position.set(lx, 1.2, lz);
       diningTable.add(leg);
     }
   }
   const blueCushionMat = new THREE.MeshStandardMaterial({ color: 0x2c5282, roughness: 0.8 });
-  for (const cx of [-1.8, 1.8]) {
-    for (const cz of [-1.4, 1.4]) {
-      const chair = new THREE.Group();
-      chair.position.set(cx, 0, cz);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.18, 1.3), blueCushionMat);
-      seat.position.y = 1.45;
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.6, 1.3), teakMat);
-      back.position.set(cx > 0 ? 0.58 : -0.58, 2.25, 0);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.35, 1.2), teakMat);
-      base.position.y = 0.68;
-      chair.add(base, seat, back);
-      diningTable.add(chair);
-    }
+  // Bench on wall side (-X)
+  const benchBase = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.3, 3.8), teakMat);
+  benchBase.position.set(-1.6, 0.65, 0);
+  const benchCushion = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.18, 3.8), blueCushionMat);
+  benchCushion.position.set(-1.6, 1.39, 0);
+  diningTable.add(benchBase, benchCushion);
+
+  // 2 Chairs on living room side (+X)
+  for (const cz of [-1.0, 1.0]) {
+    const chair = new THREE.Group();
+    chair.position.set(1.55, 0, cz);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.35, 1.0), teakMat);
+    base.position.y = 0.68;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.18, 1.05), blueCushionMat);
+    seat.position.y = 1.45;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 1.05), teakMat);
+    back.position.set(0.48, 2.2, 0);
+    chair.add(base, seat, back);
+    diningTable.add(chair);
   }
   diningTable.traverse((c) => {
     if (c.isMesh) {
@@ -156,13 +163,74 @@ export function buildDiningAndKitchen(scene, shared) {
   group.add(diningTable);
   registerObstacle(diningTable);
 
-  // 6 Vertical Teak Louvers (8ft tall) separating dining table from kitchen passage
+  // Perpendicular Wooden Architecture attached to left wall (X = -14 to -7.7 at Z = -6.0)
+  // 6 vertical louvers (8ft tall) + 3.5ft half-height (4ft tall) cabinet with white platform & 3x2 drawers
   for (let i = 0; i < 6; i++) {
-    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.12, 8.0, 0.22), teakMat);
-    slat.position.set(-6.2, 4.0, -4.5 + i * 0.55);
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.22, 8.0, 0.14), teakMat);
+    slat.position.set(-13.7 + i * 0.52, 4.0, -6.0);
     slat.castShadow = true;
     group.add(slat);
   }
+  const linedPanel = new THREE.Mesh(new THREE.BoxGeometry(3.5, 4.0, 0.4), teakMat);
+  linedPanel.position.set(-9.35, 2.0, -6.0);
+  linedPanel.castShadow = true;
+  const panelTop = new THREE.Mesh(
+    new THREE.BoxGeometry(3.55, 0.12, 0.48),
+    new THREE.MeshStandardMaterial({ color: 0xf4f2ed, roughness: 0.4 })
+  );
+  panelTop.position.set(-9.35, 4.02, -6.0);
+  group.add(linedPanel, panelTop);
+  // 3x2 drawer separations on the cabinet
+  for (let col = 0; col < 3; col++) {
+    for (let row = 0; row < 2; row++) {
+      const drawerFace = new THREE.Mesh(
+        new THREE.BoxGeometry(1.05, 1.65, 0.04),
+        darkWoodMat
+      );
+      drawerFace.position.set(-10.45 + col * 1.1, 1.05 + row * 1.8, -5.79);
+      group.add(drawerFace);
+    }
+  }
+  registerObstacle(linedPanel);
+
+  // Compact Fridge behind the 6 poles (X = -12.6, Z = -7.4)
+  const fridge = new THREE.Mesh(
+    new THREE.BoxGeometry(1.8, 3.2, 1.5),
+    new THREE.MeshStandardMaterial({ color: 0xd0d5da, roughness: 0.35, metalness: 0.35 })
+  );
+  fridge.position.set(-12.6, 1.6, -7.4);
+  fridge.castShadow = true;
+  fridge.receiveShadow = true;
+  group.add(fridge);
+  registerObstacle(fridge);
+
+  // Platform-height white-top cabinet with 3x2 drawers flush/combined behind the wooden architecture (Z = -6.8, no gap)
+  const fridgeSideCab = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.7, 1.6), teakMat);
+  fridgeSideCab.position.set(-9.35, 1.35, -6.8);
+  const fridgeSideTop = new THREE.Mesh(
+    new THREE.BoxGeometry(3.55, 0.12, 1.65),
+    new THREE.MeshStandardMaterial({ color: 0xf4f2ed, roughness: 0.4 })
+  );
+  fridgeSideTop.position.set(-9.35, 2.72, -6.8);
+  group.add(fridgeSideCab, fridgeSideTop);
+  for (let col = 0; col < 3; col++) {
+    for (let row = 0; row < 2; row++) {
+      const dFace = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.1, 0.04), darkWoodMat);
+      dFace.position.set(-10.45 + col * 1.1, 0.72 + row * 1.22, -7.62);
+      group.add(dFace);
+    }
+  }
+  // Containers on top of the 3x2 drawer platform
+  const contColors = [0xd97706, 0xe5e7eb, 0x2563eb];
+  [-10.3, -9.35, -8.4].forEach((cx, idx) => {
+    const cont = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.22, 0.48, 12),
+      new THREE.MeshStandardMaterial({ color: contColors[idx], roughness: 0.4 })
+    );
+    cont.position.set(cx, 3.02, -6.8);
+    group.add(cont);
+  });
+  registerObstacle(fridgeSideCab);
 
   // --- 4. Storage Room (X: -5..0, Z: -14..-9) ---
   // Partition wall between Storage & Kitchen (X = -5, Z = -14 to -11.8, leaving doorway Z = -11.8..-9)
@@ -191,47 +259,123 @@ export function buildDiningAndKitchen(scene, shared) {
   registerObstacle(washer);
 
   // --- 5. Kitchen (X: -14..-5, Z: -14..-9) ---
-  // Kitchen Platform (Y = 2.7ft) along back wall Z = -13.0
-  const graniteMat = new THREE.MeshStandardMaterial({ color: 0x2a2c2e, roughness: 0.3, metalness: 0.2 });
+  // Kitchen Platform (Y = 2.7ft) with glossy black tiles & 6 drawer separations
+  const blackTileMat = new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: 0.22, metalness: 0.25 });
   const kCounter = new THREE.Mesh(new THREE.BoxGeometry(8.2, 2.7, 2.0), teakMat);
   kCounter.position.set(-9.6, 1.35, -12.9);
-  const kTop = new THREE.Mesh(new THREE.BoxGeometry(8.3, 0.12, 2.1), graniteMat);
+  const kTop = new THREE.Mesh(new THREE.BoxGeometry(8.3, 0.14, 2.1), blackTileMat);
   kTop.position.set(-9.6, 2.72, -12.9);
-  group.add(kCounter, kTop);
+  const kBacksplash = new THREE.Mesh(new THREE.BoxGeometry(8.2, 1.8, 0.1), blackTileMat);
+  kBacksplash.position.set(-9.6, 3.65, -13.85);
+  group.add(kCounter, kTop, kBacksplash);
+  for (let d = 0; d < 6; d++) {
+    const kDrawer = new THREE.Mesh(new THREE.BoxGeometry(1.22, 2.2, 0.05), darkWoodMat);
+    kDrawer.position.set(-12.95 + d * 1.34, 1.3, -11.88);
+    group.add(kDrawer);
+  }
   registerObstacle(kCounter);
 
-  // Overhead kitchen cabinets & containers (Y = 6.2..8.6)
-  const kUpper = new THREE.Mesh(new THREE.BoxGeometry(7.8, 2.4, 1.3), teakMat);
-  kUpper.position.set(-9.6, 7.4, -13.25);
-  group.add(kUpper);
+  // Recessed Sink ~2ft from the left on the platform (X = -11.8)
+  const sinkRim = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 1.2), silverMat);
+  sinkRim.position.set(-11.8, 2.78, -12.9);
+  const sinkHole = new THREE.Mesh(
+    new THREE.BoxGeometry(1.15, 0.09, 0.95),
+    new THREE.MeshStandardMaterial({ color: 0x1e2022, roughness: 0.5 })
+  );
+  sinkHole.position.set(-11.8, 2.79, -12.9);
+  const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.55, 8), silverMat);
+  faucet.position.set(-11.8, 3.08, -13.4);
+  group.add(sinkRim, sinkHole, faucet);
 
-  // Kitchen Window on back wall (Z = -13.88, X = -9.5, Y = 4.6)
+  // Wall-mounted Black & White Water Filter on perpendicular left wall (X = -14, Y = 5.4, Z = -12.6)
+  const waterFilterBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.6, 1.4, 0.9),
+    new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.3 })
+  );
+  waterFilterBody.position.set(-13.6, 5.4, -12.6);
+  const waterFilterPanel = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 0.9, 0.7),
+    new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: 0.3 })
+  );
+  waterFilterPanel.position.set(-13.28, 5.45, -12.6);
+  const utensilPot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.23, 0.52, 14), silverMat);
+  utensilPot.position.set(-12.6, 3.05, -12.9);
+  group.add(waterFilterBody, waterFilterPanel, utensilPot);
+
+  // Right of sink: Distinguishable stainless-steel 2-burner Stove
+  const stoveBody = new THREE.Mesh(
+    new THREE.BoxGeometry(1.85, 0.18, 1.35),
+    new THREE.MeshStandardMaterial({ color: 0xd2d6dc, roughness: 0.25, metalness: 0.7 })
+  );
+  stoveBody.position.set(-9.6, 2.86, -12.9);
+  group.add(stoveBody);
+  for (const bx of [-10.05, -9.15]) {
+    const burner = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.28, 0.05, 16),
+      new THREE.MeshStandardMaterial({ color: 0x22252a, roughness: 0.5 })
+    );
+    burner.position.set(bx, 2.97, -12.9);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.2, 0.025, 8, 16),
+      new THREE.MeshStandardMaterial({ color: 0xff6b35, emissive: 0xff4500, emissiveIntensity: 0.45 })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(bx, 3.0, -12.9);
+    group.add(burner, ring);
+  }
+
+  // 3 White Glasses & Bright Bottle on the dining table
+  const whiteGlassMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f2, roughness: 0.25 });
+  for (const gz of [-4.0, -3.45, -2.9]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.28, 12), whiteGlassMat);
+    cup.position.set(-11.15, 2.67, gz);
+    group.add(cup);
+  }
+  const diningBottle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12, 0.12, 0.72, 12),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.2, roughness: 0.2 })
+  );
+  diningBottle.position.set(-11.55, 2.89, -3.45);
+  group.add(diningBottle);
+
+  // Right side of platform: Mixer/Blender + Protein Powder Box + Water Filter
+  const mixerBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.28, 0.35, 12),
+    new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.3 })
+  );
+  mixerBase.position.set(-7.6, 2.95, -12.9);
+  const mixerJar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.18, 0.55, 12),
+    new THREE.MeshStandardMaterial({ color: 0xd9edf7, transparent: true, opacity: 0.65 })
+  );
+  mixerJar.position.set(-7.6, 3.4, -12.9);
+  const proteinBox = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.28, 0.72, 14),
+    new THREE.MeshStandardMaterial({ color: 0x1f2429, roughness: 0.4 })
+  );
+  proteinBox.position.set(-6.8, 3.14, -12.9);
+  group.add(mixerBase, mixerJar, proteinBox);
+
+  // Smaller 4.2ft x 2.6ft Kitchen Window (1ft above platform) + roll-up blind container at top
   const kWindow = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.0, 2.2),
+    new THREE.PlaneGeometry(4.2, 2.6),
     new THREE.MeshStandardMaterial({ color: 0xcde6f5, emissive: 0xffe8c4, emissiveIntensity: 0.35 })
   );
-  kWindow.position.set(-9.5, 4.6, -13.88);
-  group.add(kWindow);
-
-  // Kitchen Door on left wall (X = -13.88, Z = -11.5)
-  const kDoor = new THREE.Mesh(new THREE.BoxGeometry(0.14, 6.5, 2.8), darkWoodMat);
-  kDoor.position.set(-13.88, 3.25, -11.5);
-  group.add(kDoor);
-
-  // Opposite 4ft Wooden Architecture Cabinet with Water Filter & Utensils (X = -5.6, Z = -10.5)
-  const kSideCab = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.0, 2.8), teakMat);
-  kSideCab.position.set(-5.7, 2.0, -10.2);
-  group.add(kSideCab);
-  registerObstacle(kSideCab);
-
-  const waterFilter = new THREE.Mesh(
-    new THREE.BoxGeometry(0.8, 1.3, 0.9),
-    new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.3 })
+  kWindow.position.set(-9.6, 5.0, -13.78);
+  const kWindowMullion = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.6, 0.1), darkWoodMat);
+  kWindowMullion.position.set(-9.6, 5.0, -13.76);
+  const rollUpBlind = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.16, 0.16, 4.3, 12),
+    new THREE.MeshStandardMaterial({ color: 0xd8ccb8, roughness: 0.7 })
   );
-  waterFilter.position.set(-5.7, 4.65, -10.8);
-  const utensilPot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, 0.5, 14), silverMat);
-  utensilPot.position.set(-5.7, 4.25, -9.5);
-  group.add(waterFilter, utensilPot);
+  rollUpBlind.rotation.z = Math.PI / 2;
+  rollUpBlind.position.set(-9.6, 6.45, -13.74);
+  group.add(kWindow, kWindowMullion, rollUpBlind);
+
+  // Kitchen Door on left wall (X = -13.88, Z = -10.3, clear of platform)
+  const kDoor = new THREE.Mesh(new THREE.BoxGeometry(0.14, 6.5, 2.6), darkWoodMat);
+  kDoor.position.set(-13.88, 3.25, -10.3);
+  group.add(kDoor);
 
   scene.add(group);
   return { diningFan };
