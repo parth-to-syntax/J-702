@@ -77,13 +77,34 @@ export function buildDiningAndKitchen(scene, shared) {
   }
   group.add(diningFan);
 
-  // Chandelier above the wooden slat separation (X = -8.0, Y = 8.3, Z = -4.5)
-  const chandelier = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.65, 0.45, 0.55, 12),
-    new THREE.MeshStandardMaterial({ color: 0xffe4b5, emissive: 0xffd28a, emissiveIntensity: 0.7 })
-  );
-  chandelier.position.set(-8.0, 8.3, -4.5);
-  group.add(chandelier);
+  // Glass & Crystal Chandelier with hanging strings above the white-top platform (X = -9.35, Z = -6.0)
+  const chandelierGroup = new THREE.Group();
+  chandelierGroup.position.set(-9.35, 9.8, -6.0);
+  const chanPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.1, 16), silverMat);
+  chandelierGroup.add(chanPlate);
+  const crystalMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe6f7ff,
+    transmission: 0.85,
+    opacity: 0.75,
+    transparent: true,
+    roughness: 0.05,
+    emissive: 0xfff0cc,
+    emissiveIntensity: 0.25,
+  });
+  for (let i = 0; i < 6; i++) {
+    const angle = (i * Math.PI * 2) / 6;
+    const r = i % 2 === 0 ? 0.42 : 0.22;
+    const len = i % 2 === 0 ? 1.5 : 2.1;
+    const sx = Math.cos(angle) * r;
+    const sz = Math.sin(angle) * r;
+    const string = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len, 6), silverMat);
+    string.position.set(sx, -len / 2, sz);
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), crystalMat);
+    crystal.scale.set(0.8, 1.5, 0.8);
+    crystal.position.set(sx, -len - 0.12, sz);
+    chandelierGroup.add(string, crystal);
+  }
+  group.add(chandelierGroup);
 
   // Tube light on the left wall when entering from living room (Z = +1.86)
   const diningTube = new THREE.Mesh(

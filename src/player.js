@@ -172,14 +172,14 @@ export function createPlayerController({
   avatar.position.set(...spawn);
   scene.add(avatar);
 
-  // Position camera behind player inside foyer
-  camera.position.set(spawn[0], 5.5, spawn[2] - 2.2);
+  // Position camera zoomed out for a wide initial view
+  camera.position.set(spawn[0] - 1.2, 7.2, spawn[2] - 1.2);
 
   const controls = new OrbitControls(camera, domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 2.0;
-  controls.maxDistance = 8.5;
+  controls.maxDistance = 14.0;
   controls.maxPolarAngle = Math.PI * 0.48;
   controls.target.set(avatar.position.x, 3.8, avatar.position.z);
 
