@@ -33,33 +33,109 @@ export function createPlayerController({
     metalness: 0.2,
   });
 
-  // ~3.6 ft tall character
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 1.2, 8, 16), bodyMat);
-  torso.position.y = 1.2;
+  // ~5 ft tall human-proportioned character with white shirt ("Buhna / The / Boss") & walk animation
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf2dcc4, roughness: 0.55 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x2b3440, roughness: 0.75 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.6 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.85 });
+
+  // White shirt texture with 3-line black text: "Buhna / The / Boss"
+  const shirtCanvas = document.createElement('canvas');
+  shirtCanvas.width = 256;
+  shirtCanvas.height = 256;
+  const sctx = shirtCanvas.getContext('2d');
+  sctx.fillStyle = '#f4f4f2';
+  sctx.fillRect(0, 0, 256, 256);
+  sctx.fillStyle = '#111111';
+  sctx.textAlign = 'center';
+  sctx.textBaseline = 'middle';
+  sctx.font = 'bold 42px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  sctx.fillText('Bunha', 128, 84);
+  sctx.fillText('The', 128, 132);
+  sctx.fillText('Boss', 128, 180);
+  const shirtTex = new THREE.CanvasTexture(shirtCanvas);
+  shirtTex.colorSpace = THREE.SRGBColorSpace;
+
+  const whiteShirtMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.65 });
+  const shirtFrontMat = new THREE.MeshStandardMaterial({ map: shirtTex, roughness: 0.65 });
+
+  // Pivoted Legs & Shoes (hip at Y = 2.2)
+  const createLeg = (x) => {
+    const hip = new THREE.Group();
+    hip.position.set(x, 2.2, 0);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 1.65, 6, 12), pantsMat);
+    leg.position.y = -1.0;
+    leg.castShadow = true;
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.44), shoeMat);
+    shoe.position.set(0, -2.08, 0.08);
+    shoe.castShadow = true;
+    hip.add(leg, shoe);
+    avatar.add(hip);
+    return hip;
+  };
+  const leftLeg = createLeg(-0.21);
+  const rightLeg = createLeg(0.21);
+
+  // Sculpted Torso (Y = 2.2 to 3.85) + Neck
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 1.05, 8, 16), whiteShirtMat);
+  torso.scale.set(1.18, 1.0, 0.68);
+  torso.position.y = 3.02;
   torso.castShadow = true;
   torso.receiveShadow = true;
   avatar.add(torso);
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), headMat);
-  head.position.y = 2.55;
+  // Chest & Back print planes
+  const chestPrint = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.72), shirtFrontMat);
+  chestPrint.position.set(0, 3.12, 0.255);
+  const backPrint = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.72), shirtFrontMat);
+  backPrint.position.set(0, 3.12, -0.255);
+  backPrint.rotation.y = Math.PI;
+  avatar.add(chestPrint, backPrint);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.25, 10), skinMat);
+  neck.position.y = 3.92;
+  avatar.add(neck);
+
+  // Pivoted Arms & Hands (shoulder at Y = 3.68)
+  const createArm = (x) => {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(x, 3.68, 0);
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.35, 6, 10), whiteShirtMat);
+    sleeve.position.y = -0.22;
+    sleeve.castShadow = true;
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.75, 6, 10), skinMat);
+    forearm.position.y = -0.82;
+    forearm.castShadow = true;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), skinMat);
+    hand.position.y = -1.32;
+    shoulder.add(sleeve, forearm, hand);
+    avatar.add(shoulder);
+    return shoulder;
+  };
+  const leftArm = createArm(-0.54);
+  const rightArm = createArm(0.54);
+
+  // Head (Y = 4.35)
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), skinMat);
+  head.position.y = 4.35;
   head.castShadow = true;
   avatar.add(head);
 
-  // Hair on back & sides, leaving a "Dynamic Island" pill-shaped bald patch on top-front
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.85 });
+  // Clean M-pattern balding hair
   const backHair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.375, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    new THREE.SphereGeometry(0.36, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.55),
     hairMat
   );
-  backHair.position.set(0, 2.55, -0.05);
-  backHair.rotation.x = -0.35;
+  backHair.position.set(0, 4.36, -0.06);
+  backHair.rotation.x = -0.45;
   avatar.add(backHair);
 
-  // Dynamic Island bald patch on top-center
-  const baldIsland = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.16, 6, 12), headMat);
-  baldIsland.rotation.x = Math.PI / 2;
-  baldIsland.position.set(0, 2.91, 0.06);
-  avatar.add(baldIsland);
+  const centerPeak = new THREE.Mesh(
+    new THREE.SphereGeometry(0.358, 12, 12, -0.35, 0.7, 0.15, 0.55),
+    hairMat
+  );
+  centerPeak.position.set(0, 4.36, 0.02);
+  avatar.add(centerPeak);
 
   // Glasses (left lens, right lens, bridge)
   const glassFrameMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.3, metalness: 0.4 });
@@ -71,13 +147,13 @@ export function createPlayerController({
   });
   for (const gx of [-0.12, 0.12]) {
     const frame = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.04), glassFrameMat);
-    frame.position.set(gx, 2.58, 0.34);
+    frame.position.set(gx, 4.38, 0.34);
     const lens = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.07), lensMat);
-    lens.position.set(gx, 2.58, 0.365);
+    lens.position.set(gx, 4.38, 0.365);
     avatar.add(frame, lens);
   }
   const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.025, 0.03), glassFrameMat);
-  bridge.position.set(0, 2.59, 0.34);
+  bridge.position.set(0, 4.39, 0.34);
   avatar.add(bridge);
 
   const ring = new THREE.Mesh(
@@ -141,8 +217,11 @@ export function createPlayerController({
     return false;
   }
 
+  let walkTime = 0;
+
   function update(delta) {
     moveDir.set(0, 0, 0);
+    let isMoving = false;
 
     const isForward = keys.has('KeyW') || keys.has('ArrowUp');
     const isBackward = keys.has('KeyS') || keys.has('ArrowDown');
@@ -173,6 +252,7 @@ export function createPlayerController({
 
     if (moveDir.lengthSq() > 0) {
       if (moveDir.lengthSq() > 0) {
+        isMoving = true;
         moveDir.normalize();
         prevAvatarPos.copy(avatar.position);
         const speed = isSlow ? slowSpeed : baseSpeed;
@@ -208,7 +288,23 @@ export function createPlayerController({
       }
     }
 
-    headOrigin.set(avatar.position.x, avatar.position.y + 2.6, avatar.position.z);
+    // Smooth walking limb swing
+    if (isMoving) {
+      walkTime += delta * 9.0;
+      const swing = Math.sin(walkTime) * 0.52;
+      leftLeg.rotation.x = swing;
+      rightLeg.rotation.x = -swing;
+      leftArm.rotation.x = -swing * 0.75;
+      rightArm.rotation.x = swing * 0.75;
+    } else {
+      const relax = Math.min(1, delta * 10);
+      leftLeg.rotation.x = THREE.MathUtils.lerp(leftLeg.rotation.x, 0, relax);
+      rightLeg.rotation.x = THREE.MathUtils.lerp(rightLeg.rotation.x, 0, relax);
+      leftArm.rotation.x = THREE.MathUtils.lerp(leftArm.rotation.x, 0, relax);
+      rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, 0, relax);
+    }
+
+    headOrigin.set(avatar.position.x, avatar.position.y + 4.35, avatar.position.z);
     controls.target.lerp(headOrigin, Math.min(1, delta * 10));
     controls.update();
 
