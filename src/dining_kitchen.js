@@ -44,8 +44,16 @@ export function buildDiningAndKitchen(scene, shared) {
   // --- 2. Perimeter Walls ---
   // Back Dining Wall (Z = +2, X = -14 to -5)
   addWall(9, 10, 0.2, -9.5, 5, 2, creamWallMat);
-  // Left Dining + Kitchen Wall (X = -14, Z = -14 to +2)
-  addWall(0.2, 10, 16, -14, 5, -6, creamWallMat);
+  // Left Dining + Kitchen Wall (X = -14, Z = -14 to +2) with archway opening at Z = -1.7..+1.3 (Y = 0..7.2)
+  addWall(0.2, 10, 12.3, -14, 5, -7.85, creamWallMat);
+  addWall(0.2, 10, 0.7, -14, 5, 1.65, creamWallMat);
+  // Archway lintel (Y = 7.2..10): add to colliders for camera, NOT furnitureBoxes so player can walk under
+  const archLintel = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.8, 3.0), creamWallMat);
+  archLintel.position.set(-14, 8.6, -0.2);
+  archLintel.receiveShadow = true;
+  archLintel.castShadow = true;
+  group.add(archLintel);
+  colliders.push(archLintel);
   // Back Kitchen + Storage Wall (Z = -14, X = -14 to 0)
   addWall(14, 10, 0.2, -7, 5, -14, creamWallMat);
 
@@ -56,7 +64,8 @@ export function buildDiningAndKitchen(scene, shared) {
     group.add(bb);
   };
   addBB(9, 0.08, -9.5, 1.88);
-  addBB(0.08, 16, -13.88, -6);
+  addBB(0.08, 12.3, -13.88, -7.85);
+  addBB(0.08, 0.7, -13.88, 1.65);
   addBB(14, 0.08, -7, -13.88);
 
   // --- 3. Dining Hall Fixtures & Furniture ---
@@ -114,13 +123,7 @@ export function buildDiningAndKitchen(scene, shared) {
   diningTube.position.set(-9.5, 7.8, 1.86);
   group.add(diningTube);
 
-  // Left Dining Wall: Door (3ft x 6.5ft) with black screen + 2 paintings + Wi-Fi router
-  const blackDoor = new THREE.Mesh(
-    new THREE.BoxGeometry(0.14, 6.5, 3.0),
-    new THREE.MeshStandardMaterial({ color: 0x121315, roughness: 0.5 })
-  );
-  blackDoor.position.set(-13.88, 3.25, -0.2);
-  group.add(blackDoor);
+  // Left Dining Wall: 2 paintings + Wi-Fi router (archway at Z = -0.2 leads to Common Passage)
 
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 });
   const artMat = new THREE.MeshStandardMaterial({ color: 0xd9cbb8, roughness: 0.7 });
