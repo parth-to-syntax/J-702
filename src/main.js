@@ -90,7 +90,12 @@ function init() {
     memoryCard.classList.remove('hidden');
   };
 
-  memoryClose.addEventListener('click', () => memoryCard.classList.add('hidden'));
+  const closeMemoryCard = (e) => {
+    e?.stopPropagation();
+    memoryCard.classList.add('hidden');
+  };
+  memoryClose.addEventListener('click', closeMemoryCard);
+  memoryClose.addEventListener('pointerdown', closeMemoryCard);
   touchInspectBtn?.addEventListener('click', openActiveMemory);
 
   // Virtual touch joystick for mobile devices

@@ -45,9 +45,40 @@ export function createPlayerController({
   head.castShadow = true;
   avatar.add(head);
 
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.18), visorMat);
-  visor.position.set(0, 2.58, 0.3);
-  avatar.add(visor);
+  // Hair on back & sides, leaving a "Dynamic Island" pill-shaped bald patch on top-front
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.85 });
+  const backHair = new THREE.Mesh(
+    new THREE.SphereGeometry(0.375, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    hairMat
+  );
+  backHair.position.set(0, 2.55, -0.05);
+  backHair.rotation.x = -0.35;
+  avatar.add(backHair);
+
+  // Dynamic Island bald patch on top-center
+  const baldIsland = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.16, 6, 12), headMat);
+  baldIsland.rotation.x = Math.PI / 2;
+  baldIsland.position.set(0, 2.91, 0.06);
+  avatar.add(baldIsland);
+
+  // Glasses (left lens, right lens, bridge)
+  const glassFrameMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.3, metalness: 0.4 });
+  const lensMat = new THREE.MeshStandardMaterial({
+    color: 0xa5d8ff,
+    transparent: true,
+    opacity: 0.45,
+    roughness: 0.1,
+  });
+  for (const gx of [-0.12, 0.12]) {
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.04), glassFrameMat);
+    frame.position.set(gx, 2.58, 0.34);
+    const lens = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.07), lensMat);
+    lens.position.set(gx, 2.58, 0.365);
+    avatar.add(frame, lens);
+  }
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.025, 0.03), glassFrameMat);
+  bridge.position.set(0, 2.59, 0.34);
+  avatar.add(bridge);
 
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.5, 0.62, 24),
