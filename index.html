@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Nostalgic Living Room — 3D Exploration</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div id="hud">
+      <div class="hud-top">
+        <div class="hud-badge">
+          <span class="dot"></span>
+          <span>Living Room · 10ft × 18ft</span>
+        </div>
+      </div>
+
+      <div id="interaction-prompt" class="hidden" role="status" aria-live="polite">
+        <kbd>E</kbd> <span id="interaction-text">Inspect object</span>
+      </div>
+
+      <div id="memory-card" class="hidden">
+        <div class="memory-header">
+          <span id="memory-title">Memory</span>
+          <button id="memory-close" type="button" aria-label="Close">×</button>
+        </div>
+        <p id="memory-body"></p>
+      </div>
+
+      <div class="hud-bottom">
+        <div id="touch-pad" class="touch-only" aria-label="Movement pad">
+          <div id="touch-knob"></div>
+        </div>
+        <div class="hud-controls desktop-only">
+          <span><kbd>WASD</kbd> Move</span>
+          <span><kbd>Mouse</kbd> Look</span>
+          <span><kbd>Shift</kbd> Walk Slow</span>
+          <span><kbd>E</kbd> Inspect</span>
+        </div>
+        <button id="touch-inspect" class="touch-only hidden" type="button">Inspect</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
