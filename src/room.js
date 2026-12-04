@@ -5,6 +5,7 @@ import {
   createCurtainTexture,
 } from './textures.js';
 import { buildDiningAndKitchen } from './dining_kitchen.js';
+import { buildCommonPassage } from './common_passage.js';
 
 /**
  * Builds the mirrored L-shaped living room + front-right entry foyer (1 unit = 1 foot).
@@ -583,7 +584,7 @@ export function buildLivingRoom(scene) {
   roomGroup.add(teapoy);
   registerObstacle(teapoy);
 
-  const { diningFan } = buildDiningAndKitchen(scene, {
+  const shared = {
     floorMat,
     ceilingMat,
     creamWallMat,
@@ -593,12 +594,15 @@ export function buildLivingRoom(scene) {
     silverMat,
     registerObstacle,
     colliders,
-  });
+  };
+
+  const { diningFan } = buildDiningAndKitchen(scene, shared);
+  const { bounds: passageBounds } = buildCommonPassage(scene, shared);
 
   scene.add(roomGroup);
 
   const interiorBounds = new THREE.Box3(
-    new THREE.Vector3(-14, 0, -14),
+    new THREE.Vector3(passageBounds.xMin, 0, -14),
     new THREE.Vector3(5, 10, 9)
   );
 
