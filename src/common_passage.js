@@ -46,7 +46,7 @@ export const PASSAGE_CONFIG = {
  * @param {THREE.Scene} scene
  * @param {object} shared
  */
-export function buildCommonPassage(scene, shared) {
+export function buildCommonPassage(scene, shared, doorSystem = null) {
   const { floorMat, ceilingMat, creamWallMat, baseboardMat, silverMat, registerObstacle, colliders } = shared;
 
   const cfg = PASSAGE_CONFIG;
@@ -147,6 +147,7 @@ export function buildCommonPassage(scene, shared) {
     pivot.add(panel, handle);
     doorGroup.add(pivot);
     group.add(doorGroup);
+    return { pivot, panel };
   };
 
   // --- 2. Back Wall (X = -14.0): Dining Archway + Third Room Doorway ---
@@ -173,8 +174,8 @@ export function buildCommonPassage(scene, shared) {
   // --- 3. Front Wall (X = -20.0): Two Bedroom Doors Side-by-Side ---
   // North pier (Z = -2.5 to -1.2)
   addWall(wt, h, 1.3, xMin, h / 2, -1.85);
-  // Right bedroom door lintel (Z = -1.2 to +1.6)
-  addWall(wt, h - cfg.doorHeight, cfg.bedroomDoorWidth, xMin, cfg.doorHeight + (h - cfg.doorHeight) / 2, 0.2);
+  // Right bedroom door lintel (Z = -1.2 to +1.6) - does NOT block player
+  addWall(wt, h - cfg.doorHeight, cfg.bedroomDoorWidth, xMin, cfg.doorHeight + (h - cfg.doorHeight) / 2, 0.2, creamWallMat, false);
   // Center pier between the two front doors (Z = +1.6 to +2.8)
   addWall(wt, h, 1.2, xMin, h / 2, 2.2);
   // Left bedroom door lintel (Z = +2.8 to +5.6)
@@ -182,7 +183,7 @@ export function buildCommonPassage(scene, shared) {
   // South pier (Z = +5.6 to +7.5)
   addWall(wt, h, 1.9, xMin, h / 2, 6.55);
 
-  addDoorAssembly({
+  const rightBedroomDoor = addDoorAssembly({
     x: xMin,
     z: 0.2,
     width: cfg.bedroomDoorWidth,
@@ -190,6 +191,16 @@ export function buildCommonPassage(scene, shared) {
     openAngle: 0,
     hingeSide: 'left',
   });
+  if (doorSystem) {
+    doorSystem.registerDoor({
+      pivot: rightBedroomDoor.pivot,
+      panel: rightBedroomDoor.panel,
+      worldPos: new THREE.Vector3(xMin, 0, 0.2),
+      closedAngle: 0,
+      openAngle: Math.PI * 0.5,
+      label: 'Bedroom Door',
+    });
+  }
   addDoorAssembly({
     x: xMin,
     z: 4.2,

@@ -12,7 +12,7 @@ function init() {
   const { scene, camera, renderer } = createSceneContext(appContainer);
   setupLighting(scene);
 
-  const { fanGroup, diningFan, colliders, furnitureBoxes, interiorBounds } = buildLivingRoom(scene);
+  const { fanGroup, diningFan, bedroomFan, doorSystem, colliders, furnitureBoxes, interiorBounds } = buildLivingRoom(scene);
 
   const player = createPlayerController({
     scene,
@@ -67,6 +67,8 @@ function init() {
 
     fanGroup.rotation.y += delta * 1.4;
     if (diningFan) diningFan.rotation.y += delta * 1.2;
+    if (bedroomFan) bedroomFan.rotation.y += delta * 1.2;
+    if (doorSystem) doorSystem.update(delta, player.avatar.position);
 
     player.update(delta);
     renderer.render(scene, camera);
