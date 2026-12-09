@@ -180,7 +180,7 @@ export function createPlayerController({
   controls.dampingFactor = 0.08;
   controls.minDistance = 2.0;
   controls.maxDistance = 14.0;
-  controls.maxPolarAngle = Math.PI * 0.48;
+  controls.maxPolarAngle = Math.PI * 0.85;
   controls.target.set(avatar.position.x, 3.8, avatar.position.z);
 
   const keys = new Set();
