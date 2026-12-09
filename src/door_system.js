@@ -29,9 +29,15 @@ export function createDoorSystem(furnitureBoxes = []) {
    * @param {number} [opts.openAngle=Math.PI * 0.5]
    * @param {string} [opts.label='Door']
    */
+  function updateDoorCollider(door) {
+    let root = door.panel;
+    while (root.parent) root = root.parent;
+    root.updateMatrixWorld(true);
+    door.colliderBox.setFromObject(door.panel).expandByScalar(0.18);
+  }
+
   function registerDoor({ pivot, panel, worldPos, closedAngle = 0, openAngle = Math.PI * 0.5, label = 'Door' }) {
-    panel.updateMatrixWorld(true);
-    const colliderBox = new THREE.Box3().setFromObject(panel);
+    const colliderBox = new THREE.Box3();
     furnitureBoxes.push(colliderBox);
 
     const door = {
@@ -45,6 +51,7 @@ export function createDoorSystem(furnitureBoxes = []) {
       label,
       colliderBox,
     };
+    updateDoorCollider(door);
     doors.push(door);
     return door;
   }
@@ -56,8 +63,7 @@ export function createDoorSystem(furnitureBoxes = []) {
         activeDoor.colliderBox.makeEmpty();
       } else {
         activeDoor.pivot.rotation.y = activeDoor.closedAngle;
-        activeDoor.panel.updateMatrixWorld(true);
-        activeDoor.colliderBox.setFromObject(activeDoor.panel);
+        updateDoorCollider(activeDoor);
       }
     }
   };
